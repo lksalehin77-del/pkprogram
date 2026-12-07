@@ -39,13 +39,14 @@ label.s{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
 <body>
 <main id="app"></main>
 <script>
-var DEF_ITEMS=["Sub","Speaker","Monitor","Power AM","Base AM","LID AM","Aquatic Drums","Mixer","Audio Link","Cordless Microphone","Napel Microphone","Podium Microphone","Microphone Stand","Speaker Cable","Power Cable","Power Board","Setup Tank","LED Parcan","Sharphy","Blander","Leaser","Smoke","Haze","Pyro","Confide","Light Stand","Mixer","DB Board","Multi Board","Power Cable","Toly","Picgel Bar","MI Bar","Stove Wash","Getar"];
+var DEF_ITEMS=["Sub","Line Array Top","Speaker","Monitor","Power AM","Base AM","LID AM","Aquatic Drums","Mixer","Stage Box","Audio Link","Cordless Microphone","Napel Microphone","Podium Microphone","Microphone Stand","Speaker Cable","Power Cable","Power Board","Setup Tank","LED Parcan","Sharphy","Blander","Leaser","Smoke","Haze","Pyro","Confide","Light Stand","Mixer","DB Board","Multi Board","Power Cable","Toly","Picgel Bar","MI Bar","Stove Wash","Getar"];
 var DEF_USERS=[{name:"Admin Manager",pin:"2468",role:"admin"}].concat(["Boss","Rony","Arif","Ahad","Jibon","Sojib","PK 1","PK 2"].map(function(n){return{name:n,pin:"1234",role:"user"}}));
 var PERIODS=["সকাল","দুপুর","বিকেল","রাত"],KEY="pkprogram.v1";
 var TO_EMAIL="pksoundsystem77@gmail.com";
+var N=DEF_ITEMS.length,CUSTOM=5,TOTAL=N+CUSTOM;
 var data=load(),user=null,mem={};
 var $app=document.getElementById("app");
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.items&&d.items.length===35&&d.users&&d.users.length)return d}catch(e){}return{items:DEF_ITEMS.slice(),users:JSON.parse(JSON.stringify(DEF_USERS))}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.items&&d.users&&d.users.length){if(d.items.length===35){d.items.splice(1,0,"Line Array Top");d.items.splice(9,0,"Stage Box")}if(d.items.length===N)return d}}catch(e){}return{items:DEF_ITEMS.slice(),users:JSON.parse(JSON.stringify(DEF_USERS))}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function $(id){return document.getElementById(id)}
@@ -65,8 +66,8 @@ function login(){
 }
 function formPage(){
   var rows="";
-  for(var i=0;i<40;i++){
-    var nm=i<35?'<span class="nm">'+esc(data.items[i])+'</span>':'<input type="text" id="cn'+i+'" placeholder="Custom item">';
+  for(var i=0;i<TOTAL;i++){
+    var nm=i<N?'<span class="nm">'+esc(data.items[i])+'</span>':'<input type="text" id="cn'+i+'" placeholder="Custom item">';
     rows+='<div class="row"><span class="n">'+(i+1)+'</span><input type="checkbox" id="c'+i+'" aria-label="Select item '+(i+1)+'">'+nm+
     '<input type="number" inputmode="decimal" min="0" step="any" id="q'+i+'" placeholder="Qty"><select id="u'+i+'"><option>Pair</option><option>Pcs</option></select></div>';
   }
@@ -81,7 +82,7 @@ function formPage(){
   '<h2>NB / Additional note</h2><textarea id="note" placeholder="Write note..."></textarea>'+
   '<p class="err" id="err"></p><button id="send">Send to Gmail</button><p class="sub" style="text-align:center;margin-top:8px">To: '+TO_EMAIL+'</p>';
   $("out").onclick=loginPage;if($("adm"))$("adm").onclick=settingsPage;
-  for(var j=0;j<40;j++){(function(k){$("q"+k).oninput=function(){if(this.value)$("c"+k).checked=true}})(j)}
+  for(var j=0;j<TOTAL;j++){(function(k){$("q"+k).oninput=function(){if(this.value)$("c"+k).checked=true}})(j)}
   $("send").onclick=send;
   var t=new Date();$("date").value=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
 }
@@ -89,10 +90,11 @@ function fmtDate(v){var p=v.split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0
 function send(){
   var venue=$("venue").value.trim(),client=$("client").value.trim();
   if(!venue||!client){$("err").textContent="Venue এবং Client Name দিতে হবে (required).";return}
-  var L=["PK SOUND SYSTEM – PROGRAM ORDER","Venue / Address: "+venue,"Client Name: "+client,"Phone Number: "+$("phone").value,"Date: "+fmtDate($("date").value),"Start Time: "+$("st").value,"End Time: "+$("et").value,"","ITEM LIST","No | Item | Quantity | Unit"];
-  for(var i=0;i<40;i++){
-    var name=i<35?data.items[i]:$("cn"+i).value.trim(),q=$("q"+i).value.trim();
-    if($("c"+i).checked||q||(i>=35&&name))L.push((i+1)+". "+name+" | "+(q||"-")+" | "+$("u"+i).value);
+  var L=["PK SOUND SYSTEM – PROGRAM ORDER","Venue / Address: "+venue,"Client Name: "+client,"Phone Number: "+$("phone").value,"Date: "+fmtDate($("date").value),"Start Time: "+$("st").value,"End Time: "+$("et").value,"","ITEM LIST"];
+  for(var i=0;i<TOTAL;i++){
+    var name=i<N?data.items[i]:$("cn"+i).value.trim(),q=$("q"+i).value.trim();
+    if(q)L.push((i+1)+". "+name+" - "+q+" "+$("u"+i).value);
+    else if($("c"+i).checked||(i>=N&&name))L.push((i+1)+". "+name+" \u2713");
   }
   L.push("","NB:",$("note").value||"-","","Sent By: "+user.name);
   var text=L.join("\n");
@@ -107,12 +109,12 @@ function settingsPage(){
   var it=data.items.map(function(n,i){return'<input type="text" id="i'+i+'" value="'+esc(n)+'" aria-label="Item '+(i+1)+'">'}).join("");
   var us=data.users.map(function(u,i){return'<div class="two"><input type="text" id="un'+i+'" value="'+esc(u.name)+'" aria-label="User name"><input type="text" id="up'+i+'" value="'+esc(u.pin)+'" inputmode="numeric" aria-label="PIN"></div>'}).join("");
   $app.innerHTML='<div class="bar"><h1>Admin Settings</h1><button class="ghost" id="bk">Back</button></div>'+
-  '<h2>35 item names</h2><div class="card">'+it+'</div><h2>User name and PIN</h2><div class="card">'+us+'</div>'+
+  '<h2>'+N+' item names</h2><div class="card">'+it+'</div><h2>User name and PIN</h2><div class="card">'+us+'</div>'+
   '<p class="err" id="err"></p><button id="sv">Save settings</button>';
   $("bk").onclick=formPage;
   $("sv").onclick=function(){
     var items=[],users=[],i;
-    for(i=0;i<35;i++)items.push($("i"+i).value.trim());
+    for(i=0;i<N;i++)items.push($("i"+i).value.trim());
     for(i=0;i<data.users.length;i++)users.push({name:$("un"+i).value.trim(),pin:$("up"+i).value.trim(),role:data.users[i].role});
     if(items.some(function(x){return!x})||users.some(function(u){return!u.name||!u.pin})){$("err").textContent="কোনো ঘর খালি রাখা যাবে না (no empty fields).";return}
     data={items:items,users:users};save();
