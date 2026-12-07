@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PK Program</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#16181d;--mute:#6a7280;--line:#d9dce2;--acc:#0f766e;--accink:#fff;--warn:#b42318;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1b1e24;--ink:#eef0f3;--mute:#9aa2af;--line:#2d323b;--acc:#2dd4bf;--accink:#06201d;--warn:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#111317;--card:#1b1e24;--ink:#eef0f3;--mute:#9aa2af;--line:#2d323b;--acc:#2dd4bf;--accink:#06201d;--warn:#ff8a7a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:22px;margin:6px 0 2px}h2{font-size:15px;margin:18px 0 8px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input[type=text],input[type=tel],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+textarea{min-height:84px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 14px;background:var(--acc);color:var(--accink);font-weight:600;width:100%}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);width:auto;padding:8px 12px;font-weight:500}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bar .who{font-weight:600}.bar div{display:flex;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:grid;grid-template-columns:26px 24px 1fr 62px 72px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row input,.row select{margin:0;padding:8px 6px;font-size:14px}
+.row .n{color:var(--mute);font-size:12px;text-align:right}
+.row .nm{font-size:14px;overflow-wrap:anywhere}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.err{color:var(--warn);font-size:14px;min-height:20px;margin:0 0 8px}
+.ok{color:var(--acc)}
+.hide{display:none}
+label.s{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var DEF_ITEMS=["Sub","Line Array Top","Speaker","Monitor","Power AM","Base AM","LID AM","Aquatic Drums","Mixer","Stage Box","Audio Link","Cordless Microphone","Napel Microphone","Podium Microphone","Microphone Stand","Speaker Cable","Power Cable","Power Board","Setup Tank","LED Parcan","Sharphy","Blander","Leaser","Smoke","Haze","Pyro","Confide","Light Stand","Mixer","DB Board","Multi Board","Power Cable","Toly","Picgel Bar","MI Bar","Stove Wash","Getar"];
+var DEF_USERS=[{name:"Admin Manager",pin:"2468",role:"admin"}].concat(["Boss","Rony","Arif","Ahad","Jibon","Sojib","PK 1","PK 2"].map(function(n){return{name:n,pin:"1234",role:"user"}}));
+var PERIODS=["সকাল","দুপুর","বিকেল","রাত"],KEY="pkprogram.v1";
+var TO_EMAIL="pksoundsystem77@gmail.com";
+var N=DEF_ITEMS.length,CUSTOM=5,TOTAL=N+CUSTOM;
+var data=load(),user=null,mem={};
+var $app=document.getElementById("app");
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.items&&d.users&&d.users.length){if(d.items.length===35){d.items.splice(1,0,"Line Array Top");d.items.splice(9,0,"Stage Box")}if(d.items.length===N)return d}}catch(e){}return{items:DEF_ITEMS.slice(),users:JSON.parse(JSON.stringify(DEF_USERS))}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function $(id){return document.getElementById(id)}
+
+function loginPage(){
+  user=null;
+  $app.innerHTML='<h1>PK Program</h1><p class="sub">PK Sound System</p><div class="card">'+
+  '<label class="s" for="un">User</label><select id="un">'+data.users.map(function(u){return'<option>'+esc(u.name)+'</option>'}).join("")+'</select>'+
+  '<label class="s" for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">'+
+  '<p class="err" id="err"></p><button id="go">Login</button></div>';
+  $("go").onclick=login;$("pin").onkeydown=function(e){if(e.key==="Enter")login()};
+}
+function login(){
+  var u=data.users.filter(function(x){return x.name===$("un").value&&x.pin===$("pin").value})[0];
+  if(!u){$("err").textContent="PIN ভুল। আবার চেষ্টা করুন (Wrong PIN).";return}
+  user=u;formPage();
+}
+function formPage(){
+  var rows="";
+  for(var i=0;i<TOTAL;i++){
+    var nm=i<N?'<span class="nm">'+esc(data.items[i])+'</span>':'<input type="text" id="cn'+i+'" placeholder="Custom item">';
+    rows+='<div class="row"><span class="n">'+(i+1)+'</span><input type="checkbox" id="c'+i+'" aria-label="Select item '+(i+1)+'">'+nm+
+    '<input type="number" inputmode="decimal" min="0" step="any" id="q'+i+'" placeholder="Qty"><select id="u'+i+'"><option>Pair</option><option>Pcs</option></select></div>';
+  }
+  $app.innerHTML='<div class="bar"><span class="who">Sent By: '+esc(user.name)+'</span><div>'+
+  (user.role==="admin"?'<button class="ghost" id="adm">Settings</button>':'')+'<button class="ghost" id="out">Logout</button></div></div>'+
+  '<h1>Program Order</h1><div class="card">'+
+  '<input type="text" id="venue" placeholder="Venue / Address"><input type="text" id="client" placeholder="Client Name">'+
+  '<input type="tel" id="phone" placeholder="Phone Number"><label class="s" for="date">Date</label><input type="date" id="date">'+
+  '<div class="two"><div><label class="s" for="st">Start Time</label><select id="st">'+PERIODS.map(function(p){return'<option>'+p+'</option>'}).join("")+'</select></div>'+
+  '<div><label class="s" for="et">End Time</label><select id="et">'+PERIODS.map(function(p){return'<option>'+p+'</option>'}).join("")+'</select></div></div></div>'+
+  '<h2>Item list</h2><div class="card">'+rows+'</div>'+
+  '<h2>NB / Additional note</h2><textarea id="note" placeholder="Write note..."></textarea>'+
+  '<p class="err" id="err"></p><button id="send">Send to Gmail</button><p class="sub" style="text-align:center;margin-top:8px">To: '+TO_EMAIL+'</p>';
+  $("out").onclick=loginPage;if($("adm"))$("adm").onclick=settingsPage;
+  for(var j=0;j<TOTAL;j++){(function(k){$("q"+k).oninput=function(){if(this.value)$("c"+k).checked=true}})(j)}
+  $("send").onclick=send;
+  var t=new Date();$("date").value=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
+}
+function fmtDate(v){var p=v.split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:v}
+function send(){
+  var venue=$("venue").value.trim(),client=$("client").value.trim();
+  if(!venue||!client){$("err").textContent="Venue এবং Client Name দিতে হবে (required).";return}
+  var L=["PK SOUND SYSTEM – PROGRAM ORDER","Venue / Address: "+venue,"Client Name: "+client,"Phone Number: "+$("phone").value,"Date: "+fmtDate($("date").value),"Start Time: "+$("st").value,"End Time: "+$("et").value,"","ITEM LIST"];
+  for(var i=0;i<TOTAL;i++){
+    var name=i<N?data.items[i]:$("cn"+i).value.trim(),q=$("q"+i).value.trim();
+    if(q)L.push((i+1)+". "+name+" - "+q+" "+$("u"+i).value);
+    else if($("c"+i).checked||(i>=N&&name))L.push((i+1)+". "+name+" \u2713");
+  }
+  L.push("","NB:",$("note").value||"-","","Sent By: "+user.name);
+  var text=L.join("\n");
+  mail(text,venue,client);
+}
+function mail(text,venue,client){
+  var subj="PK Sound System - Program Order - "+client+" - "+venue;
+  window.location.href="mailto:"+TO_EMAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text);
+}
+function settingsPage(){
+  if(user.role!=="admin")return;
+  var it=data.items.map(function(n,i){return'<input type="text" id="i'+i+'" value="'+esc(n)+'" aria-label="Item '+(i+1)+'">'}).join("");
+  var us=data.users.map(function(u,i){return'<div class="two"><input type="text" id="un'+i+'" value="'+esc(u.name)+'" aria-label="User name"><input type="text" id="up'+i+'" value="'+esc(u.pin)+'" inputmode="numeric" aria-label="PIN"></div>'}).join("");
+  $app.innerHTML='<div class="bar"><h1>Admin Settings</h1><button class="ghost" id="bk">Back</button></div>'+
+  '<h2>'+N+' item names</h2><div class="card">'+it+'</div><h2>User name and PIN</h2><div class="card">'+us+'</div>'+
+  '<p class="err" id="err"></p><button id="sv">Save settings</button>';
+  $("bk").onclick=formPage;
+  $("sv").onclick=function(){
+    var items=[],users=[],i;
+    for(i=0;i<N;i++)items.push($("i"+i).value.trim());
+    for(i=0;i<data.users.length;i++)users.push({name:$("un"+i).value.trim(),pin:$("up"+i).value.trim(),role:data.users[i].role});
+    if(items.some(function(x){return!x})||users.some(function(u){return!u.name||!u.pin})){$("err").textContent="কোনো ঘর খালি রাখা যাবে না (no empty fields).";return}
+    data={items:items,users:users};save();
+    var me=users.filter(function(u){return u.role==="admin"})[0];user=me||user;
+    $("err").className="err ok";$("err").textContent="Saved on this phone.";
+  };
+}
+loginPage();
+</script>
+</body>
+</html>
