@@ -24,7 +24,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .bar .who{font-weight:600}.bar div{display:flex;gap:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row{display:grid;grid-template-columns:26px 24px 1fr 62px 72px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:30px 24px 1fr 62px 72px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row input,.row select{margin:0;padding:8px 6px;font-size:14px}
 .row .n{color:var(--mute);font-size:12px;text-align:right}
@@ -68,7 +68,7 @@ function formPage(){
   var rows="";
   for(var i=0;i<TOTAL;i++){
     var nm=i<N?'<span class="nm">'+esc(data.items[i])+'</span>':'<input type="text" id="cn'+i+'" placeholder="Custom item">';
-    rows+='<div class="row"><span class="n">'+(i+1)+'</span><input type="checkbox" id="c'+i+'" aria-label="Select item '+(i+1)+'">'+nm+
+    rows+='<div class="row"><span class="n">\u2022</span><input type="checkbox" id="c'+i+'" aria-label="Select item '+(i+1)+'">'+nm+
     '<input type="number" inputmode="decimal" min="0" step="any" id="q'+i+'" placeholder="Qty"><select id="u'+i+'"><option>Pair</option><option>Pcs</option></select></div>';
   }
   $app.innerHTML='<div class="bar"><span class="who">Sent By: '+esc(user.name)+'</span><div>'+
@@ -93,8 +93,8 @@ function send(){
   var L=["PK SOUND SYSTEM – PROGRAM ORDER","Venue / Address: "+venue,"Client Name: "+client,"Phone Number: "+$("phone").value,"Date: "+fmtDate($("date").value),"Start Time: "+$("st").value,"End Time: "+$("et").value,"","ITEM LIST"];
   for(var i=0;i<TOTAL;i++){
     var name=i<N?data.items[i]:$("cn"+i).value.trim(),q=$("q"+i).value.trim();
-    if(q)L.push((i+1)+". "+name+" - "+q+" "+$("u"+i).value);
-    else if($("c"+i).checked||(i>=N&&name))L.push((i+1)+"• "+name+" \u2713");
+    if(q)L.push("\u2022 "+name+" - "+q+" "+$("u"+i).value);
+    else if($("c"+i).checked||(i>=N&&name))L.push("\u2022 "+name+" \u2713");
   }
   L.push("","NB:",$("note").value||"-","","Sent By: "+user.name);
   var text=L.join("\n");
